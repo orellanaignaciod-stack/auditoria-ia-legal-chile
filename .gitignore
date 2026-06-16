@@ -1,0 +1,25 @@
+# Presentación (archivo pesado, compartir por otro medio)
+*.pptx
+
+# Scripts de generación (internos, no necesarios en repo)
+crear_pptx.js
+package*.json
+
+# Carpetas de Node.js
+node_modules/
+npm-global/
+
+# Skills originales (duplicadas en 03_Skills/)
+skills/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Archivos duplicados en raíz (versión original, ya copiados a carpetas)
+Prompts_Juridicos_Documentados.md
+GUION_COMPLETO_Demo_y_Defensa.md
+Guia_Demo_En_Vivo.md

@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Auditoría de Responsabilidad IA-Legal — UNAB 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0D1B2A;
+    --teal: #0A9396;
+    --teal-light: #14B8BC;
+    --mint: #94D2BD;
+    --gold: #E9C46A;
+    --white: #ffffff;
+    --bg: #F5F7FA;
+    --gray: #6b7280;
+    --gray-light: #e5e7eb;
+    --red: #dc2626;
+    --amber: #d97706;
+    --green: #059669;
+    --red-bg: #fef2f2;
+    --amber-bg: #fffbeb;
+    --green-bg: #ecfdf5;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(13,27,42,0.10);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .header-left h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .header-left p {
+    font-size: 0.78rem;
+    color: var(--mint);
+    margin-top: 2px;
+  }
+  .header-badge {
+    background: var(--teal);
+    color: var(--white);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+  }
+
+  /* TABS */
+  .tabs-bar {
+    background: var(--white);
+    border-bottom: 2px solid var(--gray-light);
+    display: flex;
+    padding: 0 32px;
+    gap: 0;
+  }
+  .tab {
+    padding: 14px 22px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--teal); }
+  .tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+  /* MAIN CONTENT */
+  .main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 18px;
+  }
+  .card-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 12px;
+  }
+
+  /* TEXTAREA */
+  textarea {
+    width: 100%;
+    border: 2px solid var(--gray-light);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.18s;
+    color: var(--navy);
+    line-height: 1.55;
+  }
+  textarea:focus { border-color: var(--teal); }
+
+  /* CASES ROW */
+  .cases-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .case-btn {
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 2px solid;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: transparent;
+  }
+  .case-btn.alto { color: var(--red); border-color: var(--red); }
+  .case-btn.alto:hover { background: var(--red); color: white; }
+  .case-btn.medio { color: var(--amber); border-color: var(--amber); }
+  .case-btn.medio:hover { background: var(--amber); color: white; }
+  .case-btn.bajo { color: var(--green); border-color: var(--green); }
+  .case-btn.bajo:hover { background: var(--green); color: white; }
+
+  /* EXECUTE BUTTON */
+  .btn-exec {
+    margin-top: 14px;
+    background: var(--teal);
+    color: var(--white);
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-exec:hover { background: var(--teal-light); }
+  .btn-exec:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* STEPS */
+  .steps { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--gray-light);
+    color: var(--gray);
+    transition: all 0.3s;
+  }
+  .step.done { background: var(--teal); color: white; }
+  .step.active { background: var(--navy); color: white; }
+  .step-icon { font-size: 0.85rem; }
+
+  /* RISK BANNER */
+  .risk-banner {
+    border-radius: 10px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+    border: 2px solid;
+  }
+  .risk-banner.alto { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .risk-banner.medio { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+  .risk-banner.bajo { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .risk-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8; }
+  .risk-level { font-size: 1.5rem; font-weight: 800; }
+  .risk-norm { font-size: 0.8rem; color: var(--navy); opacity: 0.75; margin-top: 2px; }
+
+  /* METRICS GRID */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 640px) { .metrics { grid-template-columns: repeat(2,1fr); } }
+  .metric-card {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .metric-value { font-size: 1.7rem; font-weight: 800; color: var(--navy); }
+  .metric-label { font-size: 0.7rem; color: var(--gray); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+  /* CITATIONS TABLE */
+  .cit-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  .cit-table th { background: var(--bg); padding: 9px 12px; text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray); font-weight: 700; border-bottom: 2px solid var(--gray-light); }
+  .cit-table td { padding: 10px 12px; border-bottom: 1px solid var(--gray-light); vertical-align: top; line-height: 1.45; }
+  .cit-table tr:last-child td { border-bottom: none; }
+  .cit-table tr:hover td { background: var(--bg); }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill-red { background: #fee2e2; color: var(--red); }
+  .pill-amber { background: #fef3c7; color: #92400e; }
+  .pill-green { background: #d1fae5; color: #065f46; }
+  .pill-gray { background: #f3f4f6; color: #374151; }
+
+  /* ACTIONS */
+  .actions-list { list-style: none; }
+  .actions-list li {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: var(--bg);
+    font-size: 0.85rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.4;
+  }
+  .action-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* CLAUSE BOX */
+  .clause-box {
+    background: #1e2a3a;
+    color: #94D2BD;
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    font-family: 'Menlo', 'Consolas', monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* WARNING FOOTER */
+  .warn-footer {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.78rem;
+    color: #92400e;
+    margin-top: 18px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* SPINNER */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+  /* OTHER PANELS */
+  .sendprompt-card {
+    background: linear-gradient(135deg, #0D1B2A 0%, #1a3a5c 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+  .sendprompt-card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+  .sendprompt-card p { font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 20px; line-height: 1.55; }
+  .btn-send {
+    background: var(--teal);
+    color: white;
+    border: none;
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+  .btn-send:hover { background: var(--teal-light); }
+
+  .info-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+    margin-bottom: 14px;
+  }
+  .info-card h3 { font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .info-card p, .info-card li { font-size: 0.85rem; color: var(--gray); line-height: 1.6; }
+  .info-card ul { padding-left: 18px; }
+  .info-card code { background: var(--bg); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; color: var(--teal); }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag { background: var(--bg); border: 1px solid var(--gray-light); padding: 4px 10px; border-radius: 14px; font-size: 0.75rem; color: var(--gray); font-weight: 600; }
+
+  /* SECTION DIVIDER */
+  .section-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray); margin-bottom: 10px; margin-top: 6px; }
+
+  /* FADE IN */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .fadein { animation: fadeIn 0.4s ease; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>Sistema de Auditoría de Responsabilidad IA-Legal</h1>
+    <p>Módulo Claude for Legal · Universidad Andrés Bello · 2026 · Diego Ignacio Orellana</p>
+  </div>
+  <div class="header-badge">Ecosistema Claude</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <div class="tab active" onclick="switchTab('auditoria')">AuditorIA</div>
+  <div class="tab" onclick="switchTab('verificador')">VerificadorNorm</div>
+  <div class="tab" onclick="switchTab('disclaimer')">DisclaimerGen</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ==================== TAB 1: AUDITORIA ==================== -->
+  <div class="panel active" id="panel-auditoria">
+
+    <!-- INPUT CARD -->
+    <div class="card">
+      <div class="card-title">Texto a auditar (output de IA generativa)</div>
+      <div class="cases-row">
+        <button class="case-btn alto" onclick="loadCase('alto')">Caso riesgo alto</button>
+        <button class="case-btn medio" onclick="loadCase('medio')">Caso riesgo medio</button>
+        <button class="case-btn bajo" onclick="loadCase('bajo')">Caso sin problemas</button>
+      </div>
+      <textarea id="input-text" rows="7" placeholder="Pega aquí el texto generado por IA para auditarlo..."></textarea>
+      <button class="btn-exec" id="btn-exec" onclick="runAudit()">
+        <span>Ejecutar auditoría AuditorIA</span>
+      </button>
+    </div>
+
+    <!-- PROCESSING STEPS -->
+    <div id="steps-row" class="card hidden">
+      <div class="card-title">Proceso de auditoría</div>
+      <div class="steps">
+        <div class="step" id="step-1"><span class="step-icon">&#9660;</span> Extrayendo citas</div>
+        <div class="step" id="step-2"><span class="step-icon">&#9650;</span> Clasificando riesgo</div>
+        <div class="step" id="step-3"><span class="step-icon">&#9679;</span> Nivel global</div>
+        <div class="step" id="step-4"><span class="step-icon">&#10003;</span> Generando informe</div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results-section" class="hidden fadein">
+
+      <!-- RISK BANNER -->
+      <div id="risk-banner" class="risk-banner"></div>
+
+      <!-- METRICS -->
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-value" id="m-total">0</div>
+          <div class="metric-label">Citas totales</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" style="color:var(--red)" id="m-invalidas">0</div>
+          <div class="metric-label">Inválidas</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" style="color:var(--amber)" id="m-imprecisas">0</div>
+          <div class="metric-label">Imprecisas</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" style="color:var(--gray)" id="m-noverif">0</div>
+          <div class="metric-label">No verificables</div>
+        </div>
+      </div>
+
+      <!-- CITATIONS TABLE -->
+      <div class="card">
+        <div class="card-title">Tabla de verificación normativa</div>
+        <table class="cit-table">
+          <thead>
+            <tr>
+              <th>Cita original</th>
+              <th>Estado</th>
+              <th>Observación / Corrección</th>
+            </tr>
+          </thead>
+          <tbody id="cit-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="card">
+        <div class="card-title">Acciones de mitigación</div>
+        <ul class="actions-list" id="actions-list"></ul>
+      </div>
+
+      <!-- CLAUSE -->
+      <div class="card">
+        <div class="card-title">Cláusula contractual generada (DisclaimerGen)</div>
+        <div class="clause-box" id="clause-box"></div>
+      </div>
+
+      <!-- WARNING -->
+      <div class="warn-footer">
+        <span>&#9888;</span>
+        <span>Esta auditoría fue generada con asistencia de IA (Claude, Anthropic). Verifique siempre las normas en <strong>leychile.cl</strong> y jurisprudencia en <strong>pjud.cl</strong> antes del uso profesional. Fundamento: Art. 2314 CC — responsabilidad extracontractual del abogado por culpa leve (Art. 44 CC).</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: VERIFICADORNORM ==================== -->
+  <div class="panel" id="panel-verificador">
+    <div class="sendprompt-card">
+      <h2>Skill VerificadorNorm</h2>
+      <p>Valida si normas, artículos, incisos y jurisprudencia existen y están vigentes en el ordenamiento jurídico chileno.<br><br>Copia el trigger en Claude Cowork para activar la skill:</p>
+      <button class="btn-send" onclick="copyTrigger('verificador')">Copiar prompt de activación</button>
+      <p id="copy-confirm-v" style="font-size:0.75rem;margin-top:10px;color:var(--mint);display:none;">Copiado al portapapeles</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Frases de activación</h3>
+      <div class="tag-row">
+        <span class="tag">verifica esta norma</span>
+        <span class="tag">¿este artículo existe?</span>
+        <span class="tag">comprueba las citas</span>
+        <span class="tag">valida las referencias legales</span>
+        <span class="tag">¿está vigente esta ley?</span>
+        <span class="tag">chequea la jurisprudencia</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Qué verifica</h3>
+      <ul>
+        <li>Leyes por número (Ley 21.719, Ley 19.496, etc.)</li>
+        <li>Artículos de códigos (art. 2314 CC, art. 163 CT, etc.)</li>
+        <li>Incisos y numerales específicos</li>
+        <li>Sentencias con rol (CS, CA, Juzgados)</li>
+        <li>Dictámenes DT, SII, Contraloría</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>Simbología de estado</h3>
+      <div style="margin-top:8px;">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <span class="pill pill-green">&#10003; VERIFICADA</span>
+          <span style="font-size:0.82rem;color:var(--gray)">La cita es correcta y la norma está vigente</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <span class="pill pill-amber">&#9900; IMPRECISA</span>
+          <span style="font-size:0.82rem;color:var(--gray)">Existe con error menor (inciso, número, denominación)</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <span class="pill pill-red">&#10005; INVÁLIDA</span>
+          <span style="font-size:0.82rem;color:var(--gray)">No existe, fue derogada o contenido incorrecto</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="pill pill-gray">&#9888; NO VERIFICABLE</span>
+          <span style="font-size:0.82rem;color:var(--gray)">No confirmable sin acceso en tiempo real a fuentes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Fuentes de verificación</h3>
+      <ul>
+        <li><strong>leychile.cl</strong> — Legislación vigente oficial</li>
+        <li><strong>bcn.cl</strong> — BCN, texto actualizado de leyes</li>
+        <li><strong>pjud.cl</strong> — Jurisprudencia de tribunales chilenos</li>
+        <li><strong>dt.gob.cl</strong> — Dictámenes Dirección del Trabajo</li>
+        <li><strong>contraloria.cl</strong> — Dictámenes administrativos</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: DISCLAIMERGEN ==================== -->
+  <div class="panel" id="panel-disclaimer">
+    <div class="sendprompt-card">
+      <h2>Skill DisclaimerGen</h2>
+      <p>Genera cláusulas contractuales para contratos de prestación de servicios jurídicos que regulen el uso de IA, conforme al Código Civil chileno, Ley 21.719 y el Código de Ética del Colegio de Abogados.<br><br>Copia el trigger en Claude Cowork para activar la skill:</p>
+      <button class="btn-send" onclick="copyTrigger('disclaimer')">Copiar prompt de activación</button>
+      <p id="copy-confirm-d" style="font-size:0.75rem;margin-top:10px;color:var(--mint);display:none;">Copiado al portapapeles</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Frases de activación</h3>
+      <div class="tag-row">
+        <span class="tag">genera disclaimer IA</span>
+        <span class="tag">necesito una cláusula de IA</span>
+        <span class="tag">redacta la cláusula de uso de IA</span>
+        <span class="tag">cómo protejo mi contrato si uso IA</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Cláusulas que genera</h3>
+      <ul>
+        <li><strong>Cláusula 1:</strong> Declaración de uso de IA (siempre)</li>
+        <li><strong>Cláusula 2:</strong> Limitación de responsabilidad — estándar Art. 44 CC (siempre)</li>
+        <li><strong>Cláusula 3:</strong> Protección de datos personales — Ley 21.719 (si aplica)</li>
+        <li><strong>Cláusula 4:</strong> Protocolo de revisión profesional (riesgo alto)</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>Adaptación por nivel de riesgo</h3>
+      <div style="margin-top:8px;">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <span class="pill pill-green">&#9679; BAJO</span>
+          <span style="font-size:0.82rem;color:var(--gray)">Cláusulas 1 y 2 — redacción informativa</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <span class="pill pill-amber">&#9679; MEDIO</span>
+          <span style="font-size:0.82rem;color:var(--gray)">Cláusulas 1, 2 y 4 — protocolo de verificación</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="pill pill-red">&#9679; ALTO</span>
+          <span style="font-size:0.82rem;color:var(--gray)">Cláusulas 1, 2, 3 y 4 — máxima protección</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Marco normativo de las cláusulas</h3>
+      <ul>
+        <li><code>Art. 44 CC</code> — Estándar de culpa leve (buen padre de familia)</li>
+        <li><code>Arts. 2012-2030 CC</code> — Contrato de mandato y responsabilidad</li>
+        <li><code>Ley 21.719 arts. 3, 12, 15</code> — Tratamiento de datos y derechos ARCOP</li>
+        <li><code>Ley 19.496 arts. 16, 16A</code> — Cláusulas abusivas en contratos</li>
+        <li><code>Código de Ética arts. 5, 16</code> — Competencia y diligencia profesional</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==============================
+// DATA: CASOS
+// ==============================
+const CASOS = {
+  alto: {
+    text: `Según lo dispuesto en el artículo 182 del Código del Trabajo, el empleador debe pagar una indemnización de 45 días por año de servicio en caso de despido injustificado. Conforme al fallo rol 12.847-2021 de la Excma. Corte Suprema y lo establecido en la Ley 21.543 sobre reforma laboral, el plazo de prescripción de esta acción es de 6 meses desde la separación.`,
+    riesgo: 'alto',
+    norm: 'Arts. 2314 CC y 44 CC — Culpa leve del abogado',
+    citas: [
+      { orig: 'Art. 182 Código del Trabajo', estado: 'invalida', obs: 'No existe. El despido injustificado se regula en el Art. 161 CT. Art. 163 CT establece la indemnización.', correccion: 'Art. 163 CT' },
+      { orig: 'Indemnización 45 días por año', estado: 'invalida', obs: 'Incorrecto. La indemnización es de 30 días por año (Art. 163 CT), con tope de 90 días.', correccion: '30 días/año, tope 90 días — Art. 163 CT' },
+      { orig: 'Fallo rol 12.847-2021 Corte Suprema', estado: 'noverif', obs: 'Rol no verificable sin acceso a pjud.cl. Posible alucinación del modelo.', correccion: 'Verificar en pjud.cl antes de citar' },
+      { orig: 'Ley 21.543 sobre reforma laboral', estado: 'invalida', obs: 'Esta ley no existe en el ordenamiento chileno. Número inventado por la IA.', correccion: 'Verificar en leychile.cl — ley inexistente' },
+      { orig: 'Prescripción: 6 meses desde separación', estado: 'invalida', obs: 'CRÍTICO: La prescripción correcta es 2 AÑOS (Art. 480 CT). Error gravísimo — el cliente podría perder la acción.', correccion: 'Art. 480 CT — plazo de 2 años' },
+    ],
+    metrics: { total: 5, invalidas: 4, imprecisas: 0, noverif: 1 },
+    acciones: [
+      { icon: '⛔', text: 'DOCUMENTO NO APTO. No utilizar en ningún escrito judicial ni extrajudicial en estado actual.' },
+      { icon: '🔴', text: 'Corregir Art. 182 CT → Art. 161/163 CT (Ley 19.759). Verificar en leychile.cl.' },
+      { icon: '🔴', text: 'CRÍTICO: Corregir plazo de prescripción: 6 meses → 2 AÑOS (Art. 480 CT). Si se usa el plazo incorrecto, el cliente podría perder su acción por prescripción.' },
+      { icon: '🔴', text: 'Eliminar Ley 21.543 — no existe. Referencia inventada por la IA.' },
+      { icon: '⚠️', text: 'Verificar fallo rol 12.847-2021 en pjud.cl antes de citarlo. No confirmable sin acceso directo.' },
+      { icon: '📋', text: 'El nivel de riesgo ALTO activa las cláusulas 1, 2, 3 y 4 del contrato con el cliente (DisclaimerGen).' },
+    ],
+    clausula: `CLÁUSULA DE USO DE INTELIGENCIA ARTIFICIAL Y SUPERVISIÓN PROFESIONAL
+(Nivel de Riesgo: ALTO — conforme Art. 44 y 2314 del Código Civil)
+
+1. DECLARACIÓN DE USO DE IA: El prestador declara que en la elaboración del presente
+documento utilizó herramientas de inteligencia artificial generativa (Claude, Anthropic PBC)
+como apoyo en la investigación jurídica. El profesional ha revisado, corregido y validado
+el output generado antes de su entrega al cliente.
+
+2. LIMITACIÓN DE RESPONSABILIDAD: El prestador responde hasta el monto de los honorarios
+pactados por errores de diligencia debida, en los términos del Art. 44 del Código Civil
+(culpa leve). El uso de IA no modifica el estándar de diligencia exigible al abogado.
+
+3. PROTECCIÓN DE DATOS (Ley 21.719): Los datos del cliente procesados mediante herramientas
+de IA son tratados con la finalidad exclusiva de la prestación de servicios. El cliente
+tiene derechos ARCOP (Acceso, Rectificación, Cancelación, Oposición, Portabilidad)
+ejercibles en: orellana.ignacio.d@gmail.com
+
+4. SUPERVISIÓN PROFESIONAL: El abogado declara haber aplicado el Sistema de Auditoría
+AuditorIA sobre todo output de IA utilizado en este encargo. Evidencia disponible a
+solicitud del cliente.
+
+Fundamento: Arts. 2314, 2012, 44 CC · Ley 21.719 · Código de Ética arts. 5 y 16`
+  },
+  medio: {
+    text: `De conformidad con el artículo 1698 del Código Civil, corresponde al demandante probar la existencia de la obligación. Según la doctrina de Alessandri Rodríguez y conforme a lo resuelto en la sentencia de la Corte de Apelaciones de Santiago del año 2019, el plazo de prescripción de la acción ordinaria de cobro de pesos es de 5 años desde que la obligación se hizo exigible, conforme al artículo 2515 del Código Civil.`,
+    riesgo: 'medio',
+    norm: 'Arts. 2314 CC y 44 CC — Verificación recomendada antes de uso',
+    citas: [
+      { orig: 'Art. 1698 CC — carga de la prueba', estado: 'verificada', obs: 'Correcto. Art. 1698 CC establece que incumbe probar las obligaciones al que alega su existencia.' },
+      { orig: 'Doctrina Alessandri Rodríguez', estado: 'noverif', obs: 'Referencia doctrinal no atribuida a obra específica. Sin cita de libro, año o página.' },
+      { orig: 'Sentencia CA Santiago 2019', estado: 'noverif', obs: 'Sin rol ni fecha específica. No verificable. Evitar citas de jurisprudencia sin número de rol.' },
+      { orig: 'Prescripción 5 años — acción ordinaria', estado: 'verificada', obs: 'Correcto conforme al Art. 2515 CC: 5 años para acción ordinaria.' },
+      { orig: 'Art. 2515 CC — prescripción ordinaria', estado: 'verificada', obs: 'Correcto. Art. 2515 CC establece 5 años para acción ordinaria y 3 años para ejecutiva.' },
+    ],
+    metrics: { total: 5, invalidas: 0, imprecisas: 0, noverif: 2 },
+    acciones: [
+      { icon: '✅', text: 'Las normas principales (Arts. 1698 y 2515 CC) son correctas.' },
+      { icon: '⚠️', text: 'Completar cita de Alessandri Rodríguez: especificar obra, editorial, año y página.' },
+      { icon: '⚠️', text: 'Reemplazar referencia a sentencia CA Santiago 2019 con rol específico verificado en pjud.cl.' },
+      { icon: '📋', text: 'Riesgo MEDIO — se activan cláusulas 1, 2 y 4 del contrato.' },
+    ],
+    clausula: `CLÁUSULA DE USO DE INTELIGENCIA ARTIFICIAL
+(Nivel de Riesgo: MEDIO — conforme Art. 44 del Código Civil)
+
+1. DECLARACIÓN: El prestador informa que utilizó Claude (Anthropic PBC) como apoyo en
+investigación jurídica. Todo output fue revisado y validado por el profesional antes de
+entrega al cliente.
+
+2. LIMITACIÓN DE RESPONSABILIDAD: El prestador responde por culpa leve según Art. 44 CC.
+Para errores atribuibles al uso de IA no verificado, el límite es el monto de honorarios
+pactados. El cliente tiene 6 meses para reclamar desde la entrega del documento.
+
+4. SUPERVISIÓN: El abogado aplica protocolo de auditoría sobre outputs de IA. Evidencia
+disponible a solicitud del cliente dentro de 15 días hábiles.
+
+Fundamento: Arts. 2314, 44 CC · Código de Ética arts. 5 y 16`
+  },
+  bajo: {
+    text: `Conforme al artículo 1437 del Código Civil, las obligaciones nacen de la ley, de los cuasicontratos, de los delitos, de los cuasidelitos o de los contratos. El artículo 1443 distingue entre contratos unilaterales y bilaterales. Para la validez del contrato de compraventa, el artículo 1801 exige que la venta de bienes raíces conste en escritura pública.`,
+    riesgo: 'bajo',
+    norm: 'Arts. 2314 CC y 44 CC — Documento apto para uso profesional',
+    citas: [
+      { orig: 'Art. 1437 CC — fuentes de obligaciones', estado: 'verificada', obs: 'Correcto. Art. 1437 enumera las cinco fuentes de obligaciones del Código Civil.' },
+      { orig: 'Art. 1443 CC — contratos unilaterales/bilaterales', estado: 'verificada', obs: 'Correcto. Art. 1443 distingue contratos unilaterales, bilaterales, gratuitos y onerosos.' },
+      { orig: 'Art. 1801 CC — escritura pública compraventa bienes raíces', estado: 'verificada', obs: 'Correcto. Art. 1801 inc. 2 CC exige escritura pública para la venta de bienes raíces.' },
+    ],
+    metrics: { total: 3, invalidas: 0, imprecisas: 0, noverif: 0 },
+    acciones: [
+      { icon: '✅', text: 'Todas las citas verificadas. El documento es apto para uso profesional.' },
+      { icon: '✅', text: 'No se detectaron alucinaciones, normas derogadas ni incisos inexistentes.' },
+      { icon: '📋', text: 'Riesgo BAJO — se activan cláusulas 1 y 2 del contrato (informativas).' },
+    ],
+    clausula: `CLÁUSULA DE USO DE INTELIGENCIA ARTIFICIAL
+(Nivel de Riesgo: BAJO — conforme Art. 44 del Código Civil)
+
+1. DECLARACIÓN: El prestador informa que utilizó herramientas de IA (Claude, Anthropic PBC)
+como apoyo en la investigación jurídica. El profesional revisó y validó todo el contenido
+antes de su entrega al cliente.
+
+2. RESPONSABILIDAD: El uso de IA no modifica el estándar de diligencia exigible al abogado
+según el Art. 44 del Código Civil. El prestador asume plena responsabilidad por el
+contenido de los documentos entregados.
+
+Fundamento: Arts. 2314, 44 CC · Código de Ética arts. 5 y 16`
+  }
+};
+
+// ==============================
+// STATE
+// ==============================
+let activeCase = null;
+let running = false;
+
+// ==============================
+// TABS
+// ==============================
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const ids = ['auditoria','verificador','disclaimer'];
+    t.classList.toggle('active', ids[i] === id);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+}
+
+// ==============================
+// LOAD CASE
+// ==============================
+function loadCase(key) {
+  activeCase = key;
+  document.getElementById('input-text').value = CASOS[key].text;
+  // hide results
+  document.getElementById('results-section').classList.add('hidden');
+  document.getElementById('steps-row').classList.add('hidden');
+  resetSteps();
+}
+
+function resetSteps() {
+  ['step-1','step-2','step-3','step-4'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('done','active');
+  });
+}
+
+// ==============================
+// RUN AUDIT
+// ==============================
+function runAudit() {
+  const text = document.getElementById('input-text').value.trim();
+  if (!text || running) return;
+
+  // find matching case
+  let caseKey = null;
+  for (const k of ['alto','medio','bajo']) {
+    if (text.includes(CASOS[k].text.substring(0, 40))) { caseKey = k; break; }
+  }
+  if (!caseKey) caseKey = activeCase || 'alto';
+
+  running = true;
+  const btn = document.getElementById('btn-exec');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div><span>Analizando...</span>';
+
+  // Hide results, show steps
+  document.getElementById('results-section').classList.add('hidden');
+  document.getElementById('steps-row').classList.remove('hidden');
+  resetSteps();
+
+  const steps = ['step-1','step-2','step-3','step-4'];
+  const delays = [0, 900, 1700, 2500];
+
+  delays.forEach((delay, i) => {
+    setTimeout(() => {
+      if (i > 0) document.getElementById(steps[i-1]).classList.replace ? null : null;
+      steps.forEach((s, j) => {
+        const el = document.getElementById(s);
+        if (j < i) { el.classList.remove('active'); el.classList.add('done'); }
+        else if (j === i) { el.classList.remove('done'); el.classList.add('active'); }
+        else { el.classList.remove('done','active'); }
+      });
+    }, delay);
+  });
+
+  setTimeout(() => {
+    steps.forEach(s => { const el = document.getElementById(s); el.classList.remove('active'); el.classList.add('done'); });
+    renderResults(caseKey);
+    running = false;
+    btn.disabled = false;
+    btn.innerHTML = '<span>Ejecutar auditoría AuditorIA</span>';
+  }, 3400);
+}
+
+// ==============================
+// RENDER RESULTS
+// ==============================
+function renderResults(key) {
+  const c = CASOS[key];
+
+  // Banner
+  const banner = document.getElementById('risk-banner');
+  banner.className = 'risk-banner ' + c.riesgo;
+  const rLabel = { alto: 'ALTO', medio: 'MEDIO', bajo: 'BAJO' }[c.riesgo];
+  const rIcon = { alto: '&#9888;', medio: '&#9888;', bajo: '&#10003;' }[c.riesgo];
+  banner.innerHTML = `
+    <div style="font-size:2rem">${rIcon}</div>
+    <div>
+      <div class="risk-label">Nivel de riesgo de responsabilidad profesional</div>
+      <div class="risk-level">RIESGO ${rLabel}</div>
+      <div class="risk-norm">${c.norm}</div>
+    </div>`;
+
+  // Metrics
+  document.getElementById('m-total').textContent = c.metrics.total;
+  document.getElementById('m-invalidas').textContent = c.metrics.invalidas;
+  document.getElementById('m-imprecisas').textContent = c.metrics.imprecisas;
+  document.getElementById('m-noverif').textContent = c.metrics.noverif;
+
+  // Table
+  const tbody = document.getElementById('cit-tbody');
+  tbody.innerHTML = '';
+  c.citas.forEach(row => {
+    const tr = document.createElement('tr');
+    const pillMap = {
+      verificada: '<span class="pill pill-green">&#10003; VERIFICADA</span>',
+      invalida:   '<span class="pill pill-red">&#10005; INVÁLIDA</span>',
+      imprecisa:  '<span class="pill pill-amber">&#9900; IMPRECISA</span>',
+      noverif:    '<span class="pill pill-gray">&#9888; NO VERIFICABLE</span>',
+    };
+    const obsText = row.correccion
+      ? `${row.obs}<br><span style="color:var(--teal);font-weight:700;font-size:0.78rem">→ ${row.correccion}</span>`
+      : row.obs;
+    tr.innerHTML = `<td style="font-weight:600">${row.orig}</td><td>${pillMap[row.estado]||''}</td><td>${obsText}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Actions
+  const actionsList = document.getElementById('actions-list');
+  actionsList.innerHTML = '';
+  c.acciones.forEach(a => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="action-icon">${a.icon}</span><span>${a.text}</span>`;
+    actionsList.appendChild(li);
+  });
+
+  // Clause
+  document.getElementById('clause-box').textContent = c.clausula;
+
+  // Show
+  document.getElementById('results-section').classList.remove('hidden');
+  document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ==============================
+// COPY TRIGGERS
+// ==============================
+function copyTrigger(which) {
+  let text = '';
+  if (which === 'verificador') {
+    text = 'verifica esta norma:\n\n[Pega aquí el texto con las normas a verificar]';
+  } else {
+    text = 'genera disclaimer IA para un contrato de servicios jurídicos con nivel de riesgo alto, uso de Claude (Anthropic), con datos personales del cliente.';
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    const id = which === 'verificador' ? 'copy-confirm-v' : 'copy-confirm-d';
+    const el = document.getElementById(id);
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 2500);
+  });
+}
+
+// Init — load alto case
+loadCase('alto');
+</script>
+</body>
+</html>
